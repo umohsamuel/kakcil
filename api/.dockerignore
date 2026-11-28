@@ -8,3 +8,5 @@ README.md
 dist
 *.log
 
+.env
+.env.*

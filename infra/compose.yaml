@@ -1,0 +1,23 @@
+# kakcil API in production. Run by appctl on the server, which sets IMAGE_TAG
+# and writes .env from Infisical; nginx (nginx.conf) proxies the domain to
+# 127.0.0.1:9004. Postgres is external (Neon), so there is no database here.
+#
+# To try it locally (with api/.env filled in):
+#   docker compose -f infra/compose.yaml --env-file api/.env up --build
+
+name: kakcil
+
+services:
+  api:
+    image: kakcil:${IMAGE_TAG:-local}
+    build: ../api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SERVER_PORT: "8080"
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:9004:8080"
+    mem_limit: 384m
