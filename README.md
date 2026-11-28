@@ -151,7 +151,7 @@ docker compose -f infra/compose.yaml --env-file api/.env up --build
 The API runs on a shared EC2 instance (with elcompresso and distributed-sockets) set up by the scripts in elcompresso's `infra/server/` ([tutorial](https://github.com/umohsamuel/elcompresso/blob/prod/infra/tutorial.md) explains the whole setup).
 
 - `infra/` says how it runs: `compose.yaml`, `nginx.conf` (TLS for `kakcil-api.umohsg.com`) and `deploy.env` (domain, health check, Infisical project).
-- **Secrets live in Infisical** (folder `/kakcil` of the Infisical project, environment `prod`; keys in `infra/.env.example`). Change one there and the server restarts the API within 2 minutes; nothing to update in GitHub.
+- **Secrets live in Infisical** (folder `/kakcil` of the Infisical project, environment `prod`; keys in `infra/.env.example`). They're pulled only on deploy: after changing one, run the workflow by hand with **secrets only** ticked (no rebuild), or `sudo appctl redeploy kakcil` on the server. Nothing to update in GitHub.
 - `.github/workflows/deploy-api.yml` runs on pushes to `main` that touch `api/` or `infra/`: it builds the image, streams it to the server over SSH and runs `appctl deploy`, which pulls the secrets, starts the container, checks `/health` and rolls back if it fails.
 
 ## Environment Variables
