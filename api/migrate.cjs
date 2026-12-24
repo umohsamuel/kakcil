@@ -10,9 +10,13 @@ require("sql-migrations").run({
   password: process.env.PGPASSWORD,
   adapter: "pg",
   config: {
-    ssl: {
-      rejectUnauthorized: false,
-      require: true,
-    },
+    // TLS unless PGSSLMODE=disable (the Postgres on the server has none).
+    ssl:
+      process.env.PGSSLMODE === "disable"
+        ? false
+        : {
+            rejectUnauthorized: false,
+            require: true,
+          },
   },
 });

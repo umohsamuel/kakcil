@@ -8,9 +8,14 @@ export const pgPoolConnection = (credentials: DBConnectionCredentials) => {
     user: credentials.PGUSER,
     password: credentials.PGPASSWORD,
     port: credentials.PGPORT,
-    ssl: {
-      //@ts-expect-error
-      require: true,
-    },
+    // TLS unless PGSSLMODE=disable: the Postgres on the server itself has no
+    // TLS (traffic never leaves the machine), while Neon requires it.
+    ssl:
+      credentials.PGSSLMODE === "disable"
+        ? false
+        : {
+            //@ts-expect-error
+            require: true,
+          },
   });
 };
