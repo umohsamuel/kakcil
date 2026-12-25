@@ -15,15 +15,21 @@ export type PostgresCredentials = {
 //   apiSecret: string;
 // };
 
-export type DBConnectionCredentials = {
-  PGHOST: string;
-  PGDATABASE: string;
-  PGUSER: string;
-  PGPASSWORD: string;
-  PGSSLMODE: string;
-  PGCHANNELBINDING: string;
-  PGPORT: number;
-};
+/**
+ * Either one DATABASE_URL (postgres://user:password@host:5432/db?sslmode=disable)
+ * or the separate PG* variables. DATABASE_URL wins when both are set.
+ */
+export type DBConnectionCredentials =
+  | { DATABASE_URL: string }
+  | {
+      PGHOST: string;
+      PGDATABASE: string;
+      PGUSER: string;
+      PGPASSWORD: string;
+      PGSSLMODE: string;
+      PGCHANNELBINDING: string;
+      PGPORT: number;
+    };
 
 export type MailerCredentials = {
   MAILER_USER: string;
@@ -97,15 +103,21 @@ export default class Secrets {
       MAILER_SERVICE: this.getEnvironmentVariable("MAILER_SERVICE"),
     };
 
-    this.dbConnectionCredentials = {
-      PGHOST: this.getEnvironmentVariable("PGHOST"),
-      PGDATABASE: this.getEnvironmentVariable("PGDATABASE"),
-      PGUSER: this.getEnvironmentVariable("PGUSER"),
-      PGPASSWORD: this.getEnvironmentVariable("PGPASSWORD"),
-      PGSSLMODE: this.getEnvironmentVariable("PGSSLMODE"),
-      PGCHANNELBINDING: this.getEnvironmentVariable("PGCHANNELBINDING"),
-      PGPORT: this.getEnvironmentVariableAsNumber("PGPORT", 5432),
-    };
+    const databaseUrl = this.getEnvironmentVariableOrFallback(
+      "DATABASE_URL",
+      "",
+    );
+    this.dbConnectionCredentials = databaseUrl
+      ? { DATABASE_URL: databaseUrl }
+      : {
+          PGHOST: this.getEnvironmentVariable("PGHOST"),
+          PGDATABASE: this.getEnvironmentVariable("PGDATABASE"),
+          PGUSER: this.getEnvironmentVariable("PGUSER"),
+          PGPASSWORD: this.getEnvironmentVariable("PGPASSWORD"),
+          PGSSLMODE: this.getEnvironmentVariable("PGSSLMODE"),
+          PGCHANNELBINDING: this.getEnvironmentVariable("PGCHANNELBINDING"),
+          PGPORT: this.getEnvironmentVariableAsNumber("PGPORT", 5432),
+        };
   }
 
   getEnvironmentVariable(key: string): string {

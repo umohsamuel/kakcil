@@ -179,6 +179,12 @@ The API runs on a shared EC2 instance (with elcompresso and distributed-sockets)
 
 **Database**
 
+| Variable       | Description                                                         |
+| -------------- | ------------------------------------------------------------------- |
+| `DATABASE_URL` | Postgres URL, e.g. `postgres://user:pass@host:5432/db?sslmode=disable`. Used instead of the `PG*` variables when set |
+
+Or, without `DATABASE_URL`:
+
 | Variable     | Description       |
 | ------------ | ----------------- |
 | `PGHOST`     | PostgreSQL host   |
